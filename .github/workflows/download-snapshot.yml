@@ -1,0 +1,45 @@
+name: Refresh offline PingPong links
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '19 1,13 * * *'
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: pingpong-snapshot
+  cancel-in-progress: false
+
+jobs:
+  snapshot:
+    if: github.repository == 'soomin-kevin-sung/soomin-kevin-sung.github.io' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: main
+      - name: Refresh the static fallback for offline and no-JavaScript visitors
+        run: node .github/scripts/snapshot.mjs
+      - name: Save changed links only
+        run: |
+          git add -- products/pingpong/index.html
+          git diff --cached --check
+          if ! git diff --cached --quiet; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git commit -m 'Refresh PingPong static download fallback'
+            git push origin HEAD:main
+          fi
+      - name: Request a Pages build if the live HTML is behind
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # A push made by the workflow token alone won't start a Pages build.
+          url='https://soomin-kevin-sung.github.io/products/pingpong/'
+          curl --fail --retry 2 -sS "$url" -o "$RUNNER_TEMP/online.html"
+          if ! cmp -s products/pingpong/index.html "$RUNNER_TEMP/online.html"; then
+            gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"
+          fi

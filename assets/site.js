@@ -15,6 +15,10 @@
   render();
   document.addEventListener('DOMContentLoaded', () => {
     const switcher = document.querySelector('.theme');
+    if (location.protocol === 'https:' || location.protocol === 'http:') {
+      // Keep the verified static links usable offline or when the feed is blocked.
+      import('./downloads.mjs').then(module => module.refresh()).catch(() => {});
+    }
     switcher.hidden = false;
     switcher.addEventListener('click', () => {
       preference = root.dataset.theme === 'dark' ? 'light' : 'dark';
