@@ -4,7 +4,7 @@ const repo = 'soomin-kevin-sung/pingpong-releases';
 export const feed = 'https://raw.githubusercontent.com/' + repo + '/master/.github/download.json';
 const releases = 'https://github.com/' + repo + '/releases/';
 
-export function fields({version, beta, size, published}) {
+export function fields({version, beta, size, published, mac}) {
   if (typeof version !== 'string' || version !== version.trim() ||
       !/^(?:0|[1-9]\d{0,4})(?:\.(?:0|[1-9]\d{0,4})){2}$/.test(version) ||
       version.split('.').some(n => Number(n) >= 65535) || version === '0.0.0' ||
@@ -13,8 +13,14 @@ export function fields({version, beta, size, published}) {
       !Number.isFinite(Date.parse(published))) {
     throw new Error('Invalid release information');
   }
+  if (mac !== undefined && (!mac || mac.arch !== 'arm64' || !Number.isSafeInteger(mac.size) ||
+      mac.size <= 0 || mac.size > 256 * 1024 * 1024 || Object.keys(mac).length !== 2)) {
+    throw new Error('Invalid macOS release information');
+  }
   return {
-    channel: beta ? 'Windows용 무료 베타' : 'Windows용 정식 버전',
+    channel: (mac ? 'Windows · macOS' : 'Windows용') + (beta ? ' 무료 베타' : ' 정식 버전'),
+    mac: mac ? releases + 'download/v' + version + '/pingpong-' + version + '-macos-arm64.zip' : '',
+    macSize: mac ? (mac.size / 1048576).toFixed(1) + ' MB' : '',
     version: 'v' + version,
     size: (size / 1048576).toFixed(1) + ' MB',
     installer: releases + 'download/v' + version + '/pingpong-' + version + '-windows-x64-setup.exe',
@@ -35,8 +41,13 @@ export async function refresh() {
   for (const el of root.querySelectorAll('[data-pp]')) {
     const key = el.dataset.pp;
     if (!Object.hasOwn(values, key)) continue;
-    if (key === 'installer' || key === 'notes') el.href = values[key];
+    if (key === 'mac') {
+      el.hidden = !values.mac;
+      if (values.mac) el.href = values.mac;
+      else el.removeAttribute('href');
+    } else if (key === 'installer' || key === 'notes') el.href = values[key];
     else el.textContent = values[key];
   }
+  for (const el of root.querySelectorAll('[data-mac]')) el.hidden = !values.mac;
   root.dataset.published = data.published;
 }
