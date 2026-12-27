@@ -54,10 +54,16 @@
         <div class="release"><span data-pp="version">v0.1.17</span> <span>·</span> <a data-pp="notes" href="https://github.com/soomin-kevin-sung/pingpong-releases/releases/tag/v0.1.17" class="text-link">변경 사항 <svg class="icon out" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></a></div>
         <p id="mac-notice" class="mac-notice" data-mac hidden>Mac 실험판은 macOS 14 이상이 필요합니다. Apple Developer ID 서명과 공증이 없어 실행이 차단될 수 있습니다.</p>
       </div>
-      <figure class="map" aria-label="연결 예시. 내 Windows PC와 친구의 Windows PC는 직접 연결되고 친구의 Mac은 중계 서버를 거쳐 연결됩니다.">
+      <figure class="map" aria-label="연결 예시. 내 Windows PC와 친구의 Windows PC는 직접 연결되고 친구의 macOS 노트북은 중계 서버를 거쳐 연결됩니다.">
         <figcaption><span><svg class="icon" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7c1-2 3-2 5-1.6 2 .6 4 .6 6 0 2-.4 4-.4 5 1.6 1.5 3.3 3.7 10.8.8 11.6-2.3.7-3.2-2.7-5.8-2.7H9c-2.6 0-3.5 3.4-5.8 2.7C.3 17.8 2.5 10.3 4 7Z"/><path d="M7.5 9.1V13M5.55 11h3.9M15 11.6h.1m2.5-2h.1"/></svg>주말 모임</span><small><i></i>3대 연결</small></figcaption>
         <svg class="mesh" viewBox="0 0 500 296" aria-hidden="true" fill="none">
           <defs>
+            <symbol id="os-windows" viewBox="0 0 24 24">
+              <path d="M2 2h9v9H2zM13 2h9v9h-9zM2 13h9v9H2zM13 13h9v9h-9z"/>
+            </symbol>
+            <symbol id="os-macos" viewBox="0 0 24 24">
+              <path d="M12 6c-.2-2.6 2-5 4.9-5.4C17 3.3 14.8 5.8 12 6Zm8.4 2.6a5.1 5.1 0 0 0 1 9.1c-1 2.7-3.1 5.4-4.9 5.4-1.7 0-2.1-1-4.1-1-2.1 0-2.8 1-4.2 1C6 23.1 2.6 18 2.6 13c0-4 2.6-6.7 5.8-6.7 1.6 0 3 1 4 1s2.7-1 4.3-1c1.5 0 2.9.7 3.7 2.3Z"/>
+            </symbol>
             <linearGradient id="bezel" x2=".4" y2="1"><stop stop-color="#e2fff8"/><stop offset="1" stop-color="#75c4c1"/></linearGradient>
             <linearGradient id="glass" x1="0" y1="0" x2=".85" y2="1"><stop stop-color="#9dffe1"/><stop offset="1" stop-color="#11a797"/></linearGradient>
             <linearGradient id="box" x2="0" y2="1"><stop stop-color="#234448"/><stop offset="1" stop-color="#162a32"/></linearGradient>
@@ -87,10 +93,13 @@
           </g>
           <use href="#peer" x="94" y="209"/><use href="#monitor" x="94" y="209"/>
           <use href="#peer" x="406" y="209"/><use href="#laptop" x="406" y="209"/>
-          <g font-size="15" font-family="inherit" fill="#dcf0f1" font-weight="600" text-anchor="middle">
-            <text x="250" y="130">내 PC · Windows</text>
-            <text x="94" y="272">친구 PC · Windows</text>
-            <text x="406" y="272">친구 노트북 · macOS</text>
+          <g font-size="15" font-family="inherit" fill="#dcf0f1" font-weight="600">
+            <use href="#os-windows" width="18" height="18" x="221" y="115"/>
+            <text x="244" y="130">내 PC</text>
+            <use href="#os-windows" width="18" height="18" x="57" y="257"/>
+            <text x="80" y="272">친구 PC</text>
+            <use href="#os-macos" width="18" height="18" x="355" y="256"/>
+            <text x="378" y="272">친구 노트북</text>
           </g>
           <g font-size="14" font-weight="600" font-family="inherit" text-anchor="middle">
             <rect x="63" y="112" width="64" height="29" rx="14.5" fill="#11382f" stroke="#287859"/>
