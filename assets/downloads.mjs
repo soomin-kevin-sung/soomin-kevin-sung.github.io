@@ -4,24 +4,38 @@ const repo = 'soomin-kevin-sung/pingpong-releases';
 export const feed = 'https://raw.githubusercontent.com/' + repo + '/master/.github/download.json';
 const releases = 'https://github.com/' + repo + '/releases/';
 
-export function fields({version, beta, size, published, mac}) {
-  if (typeof version !== 'string' || version !== version.trim() ||
-      !/^(?:0|[1-9]\d{0,4})(?:\.(?:0|[1-9]\d{0,4})){2}$/.test(version) ||
-      version.split('.').some(n => Number(n) >= 65535) || version === '0.0.0' ||
-      typeof beta !== 'boolean' || !Number.isSafeInteger(size) || size <= 0 || size > 256 * 1024 * 1024 ||
+function validVersion(version) {
+  return typeof version === 'string' && version === version.trim() &&
+    /^(?:0|[1-9]\d{0,4})(?:\.(?:0|[1-9]\d{0,4})){2}$/.test(version) &&
+    version.split('.').every(n => Number(n) < 65535) && version !== '0.0.0';
+}
+
+export function fields({version, beta, size, published, mac, macFallback}) {
+  if (!validVersion(version) || typeof beta !== 'boolean' ||
+      !Number.isSafeInteger(size) || size <= 0 || size > 256 * 1024 * 1024 ||
       typeof published !== 'string' || !/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/.test(published) ||
       !Number.isFinite(Date.parse(published))) {
     throw new Error('Invalid release information');
   }
-  if (mac !== undefined && (!mac || mac.arch !== 'arm64' || !Number.isSafeInteger(mac.size) ||
-      mac.size <= 0 || mac.size > 256 * 1024 * 1024 || Object.keys(mac).length !== 2)) {
+  const split = macFallback !== undefined;
+  const apple = split ? macFallback : mac;
+  if (split && (mac !== undefined || !macFallback || !validVersion(macFallback.version) ||
+      macFallback.version === version || typeof macFallback.beta !== 'boolean')) {
+    throw new Error('Invalid macOS fallback');
+  }
+  if (apple !== undefined && (!apple || apple.arch !== 'arm64' || !Number.isSafeInteger(apple.size) ||
+      apple.size <= 0 || apple.size > 256 * 1024 * 1024 || Object.keys(apple).length !== (split ? 4 : 2))) {
     throw new Error('Invalid macOS release information');
   }
+  const macVersion = split ? macFallback.version : version;
+  const channel = split && macFallback.beta !== beta
+    ? (beta ? 'Windows 베타 · macOS 정식' : 'Windows 정식 · macOS 베타')
+    : (apple ? 'Windows · macOS' : 'Windows용') + (beta ? ' 무료 베타' : ' 정식 버전');
   return {
-    channel: (mac ? 'Windows · macOS' : 'Windows용') + (beta ? ' 무료 베타' : ' 정식 버전'),
-    mac: mac ? releases + 'download/v' + version + '/pingpong-' + version + '-macos-arm64.zip' : '',
-    macSize: mac ? (mac.size / 1048576).toFixed(1) + ' MB' : '',
-    version: 'v' + version,
+    channel,
+    mac: apple ? releases + 'download/v' + macVersion + '/pingpong-' + macVersion + '-macos-arm64.zip' : '',
+    macSize: apple ? (apple.size / 1048576).toFixed(1) + ' MB' : '',
+    version: split ? 'Windows v' + version + ' · macOS v' + macVersion : 'v' + version,
     size: (size / 1048576).toFixed(1) + ' MB',
     installer: releases + 'download/v' + version + '/pingpong-' + version + '-windows-x64-setup.exe',
     notes: releases + 'tag/v' + version,
