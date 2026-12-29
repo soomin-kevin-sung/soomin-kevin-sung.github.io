@@ -10,6 +10,16 @@ function validVersion(version) {
     version.split('.').every(n => Number(n) < 65535) && version !== '0.0.0';
 }
 
+function windowsUpgrade(version, beta) {
+  const [major, minor, patch] = version.split('.').map(Number);
+  if (major > 0 || minor > 1 || (minor === 1 && patch >= 20)) {
+    return '0.1.20부터 베타 사용자는 새 베타와 정식판을, 정식판 사용자는 새 정식판만 자동으로 받습니다. ' +
+      '앱 메뉴에서 ‘핑퐁 종료’를 선택하면 준비된 업데이트가 설치됩니다.';
+  }
+  return beta ? 'v' + version + ' 베타는 자동으로 설치되지 않습니다.' :
+    '앱 설정에서 업데이트 상태를 확인하세요. 준비된 업데이트는 핑퐁을 종료하면 설치됩니다.';
+}
+
 export function fields({version, beta, size, published, mac, macFallback}) {
   if (!validVersion(version) || typeof beta !== 'boolean' ||
       !Number.isSafeInteger(size) || size <= 0 || size > 256 * 1024 * 1024 ||
@@ -39,8 +49,7 @@ export function fields({version, beta, size, published, mac, macFallback}) {
     size: (size / 1048576).toFixed(1) + ' MB',
     installer: releases + 'download/v' + version + '/pingpong-' + version + '-windows-x64-setup.exe',
     notes: releases + 'tag/v' + version,
-    upgrade: beta ? 'v' + version + ' 베타는 자동으로 설치되지 않습니다.' :
-      '앱 설정에서 업데이트 상태를 확인하세요. 준비된 업데이트는 핑퐁을 종료하면 설치됩니다.'
+    upgrade: windowsUpgrade(version, beta)
   };
 }
 

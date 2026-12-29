@@ -12,6 +12,28 @@ const dual = { ...first, version:'0.1.18', published:'2026-01-03T12:00:00Z',
 const later = { ...first, version:'0.1.19', published:'2026-01-04T12:00:00Z', beta:false };
 const split = { ...later, beta:true, macFallback:{ ...dual.mac, version:dual.version, beta:dual.beta } };
 
+test('Windows update guidance starts at 0.1.20 and preserves earlier beta and stable instructions', () => {
+  for (const version of ['0.0.20', '0.1.9', '0.1.18', '0.1.19']) {
+    assert.equal(fields({ ...split, version, macFallback:undefined }).upgrade,
+      'v' + version + ' 베타는 자동으로 설치되지 않습니다.');
+  }
+  assert.equal(fields(later).upgrade,
+    '앱 설정에서 업데이트 상태를 확인하세요. 준비된 업데이트는 핑퐁을 종료하면 설치됩니다.');
+  for (const version of ['0.1.20', '0.1.100', '0.2.0', '1.0.0']) {
+    for (const beta of [true, false]) {
+      const next = { ...split, version, beta };
+      const { upgrade } = fields(next);
+      assert.match(upgrade, /0\.1\.20부터 베타 사용자는 새 베타와 정식판을, 정식판 사용자는 새 정식판만 자동으로 받습니다/);
+      assert.match(upgrade, /‘핑퐁 종료’/);
+      const page = render(render(template, split), next);
+      assert(page.includes('data-pp="upgrade">' + upgrade + '</span>'));
+      assert(!page.includes('베타는 자동으로 설치되지 않습니다.'));
+      assert(page.includes('0.1.18-macos-arm64.zip'));
+      assert.equal(render(page, next), page);
+    }
+  }
+});
+
 test('Windows-only release keeps the verified older Mac download and labels both versions', () => {
   const values = fields(split);
   assert.equal(values.mac, fields(dual).mac);
